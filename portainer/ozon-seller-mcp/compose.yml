@@ -1,0 +1,41 @@
+---
+
+services:
+  ozon-mcp:
+    image: antonmarin/ozon-seller-mcp:latest
+    container_name: ozon-seller-mcp
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ozon-seller-mcp.rule=Host(`${ROUTE_HOSTNAME}`)"
+      - "traefik.http.routers.ozon-seller-mcp.tls=${IS_TLS_ENABLED}"
+      - "traefik.http.routers.ozon-seller-mcp.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.ozon-seller-mcp.tls.domains[0].main=${ROUTE_HOSTNAME}"
+      - "traefik.http.routers.ozon-seller-mcp.tls.domains[0].sans[0]=${ACME_HOSTNAME}"
+      - "traefik.http.services.ozon-seller-mcp.loadbalancer.server.port=8000"
+    restart: unless-stopped
+    command: ["--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8000"]
+    networks:
+      - ingress
+      - default
+    environment:
+      # traefik
+      IS_TLS_ENABLED:
+      ACME_HOSTNAME:
+      ROUTE_HOSTNAME:
+      # access
+      MCP_API_KEY:
+      # ozon
+      OZON_CLIENT_ID:
+      OZON_API_KEY:
+
+    healthcheck:
+      # Полный initialize-запрос к /mcp с Bearer-токеном из окружения контейнера:
+      # проверяет и живость, и работоспособность аутентификации
+      test: ["CMD-SHELL", "python -c 'import os,json,urllib.request as u; body=json.dumps({\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{},\"clientInfo\":{\"name\":\"hc\",\"version\":\"0\"}}}).encode(); req=u.Request(\"http://127.0.0.1:8000/mcp\", data=body, headers={\"Authorization\": \"Bearer \"+os.environ.get(\"MCP_API_KEY\",\"\"), \"Content-Type\": \"application/json\", \"Accept\": \"application/json, text/event-stream\"}); u.urlopen(req, timeout=5)'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  ingress:
+    name: "ingress"
