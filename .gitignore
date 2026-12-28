@@ -8,3 +8,4 @@ state
 state.backup
 # IDE
 /*.iml
+.DS_STORE
