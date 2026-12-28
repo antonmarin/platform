@@ -3,7 +3,7 @@ version: "3.9"
   
 services:
   minio:
-    image: minio/minio:latest
+    image: pgsty/silo:latest
     command: server /data --console-address ":9001"
     ports:
       - "29000:9000"   # S3-API
