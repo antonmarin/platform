@@ -2,7 +2,7 @@
 
 services:
   ozon-mcp:
-    image: antonmarin/ozon-seller-mcp@sha256:cc459cc0c02ac83e0d416dd94ebc810eb8576af16c18453d812ac56b7d63544c
+    image: antonmarin/ozon-seller-mcp@sha256:c875f8a781746519fd11c313c932e68550a2110ae126a0cd904a1044df912505
     container_name: ozon-seller-mcp
     labels:
       - "traefik.enable=true"
